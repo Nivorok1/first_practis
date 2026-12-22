@@ -75,6 +75,7 @@ class VisualApp(ScatterApp):
             self.back.configure(state="normal" if start else "disabled")
             self.forward.configure(state="normal" if stop < len(counts) else "disabled")
             self.pager.grid(row=3, column=1, sticky="e", padx=12)
+            self.pager.lift()
         return visible, int(counts.sum()), label
 
     def plot(self, ax):
@@ -111,7 +112,7 @@ class VisualApp(ScatterApp):
                 labels.append("Остальные категории")
                 colors.append("#dce3eb")
             wedges, _ = ax.pie(sizes, colors=colors, startangle=90, counterclock=False,
-                               wedgeprops={"edgecolor": "white", "linewidth": 0.9})
+                               wedgeprops={"edgecolor": "white", "linewidth": 0.1 if len(sizes) > PAGE_SIZE else 0.9})
             legend = [f"{key}    {n}  ({n / total:.1%})"
                       for key, n in zip(labels, sizes)]
             ax.legend(wedges, legend, loc="center left", bbox_to_anchor=(1, 0.5),
