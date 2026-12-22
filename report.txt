@@ -1,46 +1,27 @@
 (8299, 12)
-<class 'pandas.core.frame.DataFrame'>
-RangeIndex: 8299 entries, 0 to 8298
-Data columns (total 12 columns):
- #   Column        Non-Null Count  Dtype  
----  ------        --------------  -----  
- 0   Unnamed: 0    8299 non-null   int64  
- 1   Rank          8299 non-null   int64  
- 2   Name          8299 non-null   object 
- 3   Platform      8299 non-null   object 
- 4   Year          8161 non-null   float64
- 5   Genre         8299 non-null   object 
- 6   Publisher     8271 non-null   object 
- 7   NA_Sales      8299 non-null   float64
- 8   EU_Sales      8299 non-null   float64
- 9   JP_Sales      8299 non-null   float64
- 10  Other_Sales   8299 non-null   float64
- 11  Global_Sales  8299 non-null   float64
-dtypes: float64(6), int64(2), object(4)
-memory usage: 778.2+ KB
+Поле                   Заполнено   Пропуски   Тип данных
+Индекс записи               8299          0   целое
+Место в рейтинге            8299          0   целое
+Название игры               8299          0   текст
+Платформа                   8299          0   текст
+Год выпуска                 8161        138   вещественное
+Жанр                        8299          0   текст
+Издатель                    8271         28   текст
+Северная Америка            8299          0   вещественное
+Европа                      8299          0   вещественное
+Япония                      8299          0   вещественное
+Прочие регионы              8299          0   вещественное
+Весь мир                    8299          0   вещественное
 
-Пропуски по столбцам
-Unnamed: 0        0
-Rank              0
-Name              0
-Platform          0
-Year            138
-Genre             0
-Publisher        28
-NA_Sales          0
-EU_Sales          0
-JP_Sales          0
-Other_Sales       0
-Global_Sales      0
+Продажи по рынкам
+Рынок	Среднее	Медиана	Станд. отклонение
+Северная Америка	0.25	0.08	0.64
+Европа	0.14	0.02	0.44
+Япония	0.08	0.00	0.32
+Прочие регионы	0.05	0.01	0.15
+Весь мир	0.52	0.17	1.32
 
-Продажи	Среднее	Медиана	Стандартное отклонение
-NA_Sales	0.25	0.08	0.64
-EU_Sales	0.14	0.02	0.44
-JP_Sales	0.08	0.00	0.32
-Other_Sales	0.05	0.01	0.15
-Global_Sales	0.52	0.17	1.32
-
-Name  (уникальных значений — 6672)
+Название игры  (уникальных значений — 6672)
 Need for Speed: Most Wanted                                                                                                             8
 Spider-Man 3                                                                                                                            6
 Terraria                                                                                                                                6
@@ -6714,7 +6695,7 @@ Breach                                                                          
 Know How 2                                                                                                                              1
 Pokemon Red/Pokemon Blue                                                                                                                1
 
-Platform  (уникальных значений — 29)
+Платформа  (уникальных значений — 29)
 DS      1107
 PS2     1058
 PS3      662
@@ -6745,7 +6726,7 @@ SCD        2
 3DO        1
 GG         1
 
-Year  (уникальных значений — 39)
+Год выпуска  (уникальных значений — 39)
 2008.0    721
 2009.0    695
 2010.0    646
@@ -6786,21 +6767,21 @@ Year  (уникальных значений — 39)
 2017.0      3
 2020.0      1
 
-Genre  (уникальных значений — 12)
-Action          1615
-Sports          1173
-Misc             888
-Role-Playing     730
-Adventure        661
-Shooter          660
-Racing           606
-Simulation       454
-Platform         444
-Fighting         443
-Strategy         340
-Puzzle           285
+Жанр  (уникальных значений — 12)
+Экшен           1615
+Спорт           1173
+Прочие           888
+Ролевые игры     730
+Приключения      661
+Шутеры           660
+Гонки            606
+Симуляторы       454
+Платформеры      444
+Поединки         443
+Стратегии        340
+Головоломки      285
 
-Publisher  (уникальных значений — 451)
+Издатель  (уникальных значений — 451)
 Electronic Arts                           643
 Activision                                476
 Ubisoft                                   458
@@ -7252,3 +7233,17 @@ NetRevo                                     1
 Codemasters Online                          1
 Quintet                                     1
 Datam Polystar                              1
+
+Исходные имена и типы полей CSV
+Unnamed: 0	Индекс записи	int64
+Rank	Место в рейтинге	int64
+Name	Название игры	object
+Platform	Платформа	object
+Year	Год выпуска	float64
+Genre	Жанр	object
+Publisher	Издатель	object
+NA_Sales	Северная Америка	float64
+EU_Sales	Европа	float64
+JP_Sales	Япония	float64
+Other_Sales	Прочие регионы	float64
+Global_Sales	Весь мир	float64

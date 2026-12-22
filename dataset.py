@@ -14,21 +14,50 @@ CATEGORICAL = ["Name", "Platform", "Year", "Genre", "Publisher"]
 FEATURES = [name for name in df if name in NUMERIC + CATEGORICAL]
 
 
+# В CSV сохраняются исходные имена и порядок признаков.
+LABELS = {
+    "Unnamed: 0": "Индекс записи", "Rank": "Место в рейтинге",
+    "Name": "Название игры", "Platform": "Платформа",
+    "Year": "Год выпуска", "Genre": "Жанр", "Publisher": "Издатель",
+    "NA_Sales": "Северная Америка", "EU_Sales": "Европа",
+    "JP_Sales": "Япония", "Other_Sales": "Прочие регионы",
+    "Global_Sales": "Весь мир",
+}
+AXES = dict(LABELS, NA_Sales="Продажи в Северной Америке",
+            EU_Sales="Продажи в Европе", JP_Sales="Продажи в Японии",
+            Other_Sales="Продажи в прочих регионах", Global_Sales="Мировые продажи")
+GENRES = {
+    "Role-Playing": "Ролевые игры", "Misc": "Прочие", "Platform": "Платформеры",
+    "Sports": "Спорт", "Action": "Экшен", "Shooter": "Шутеры",
+    "Fighting": "Поединки", "Racing": "Гонки", "Simulation": "Симуляторы",
+    "Puzzle": "Головоломки", "Adventure": "Приключения", "Strategy": "Стратегии",
+}
+
+
 def make_report(frame: pd.DataFrame) -> str:
     """Сформировать отчёт без сокращения длинных таблиц частот."""
     out = StringIO()
     print(frame.shape, file=out)
-    frame.info(buf=out, show_counts=True)
-    print("\nПропуски по столбцам", file=out)
-    print(frame.isna().sum().to_string(), file=out)
-    print("\nПродажи\tСреднее\tМедиана\tСтандартное отклонение", file=out)
+    kinds = {"i": "целое", "f": "вещественное", "O": "текст", "U": "текст"}
+    print(f"{'Поле':<21} {'Заполнено':>10} {'Пропуски':>10}   Тип данных", file=out)
+    for name in frame:
+        col = frame[name]
+        kind = kinds.get(col.dtype.kind, "текст")
+        print(f"{LABELS[name]:<21} {col.count():>10} {col.isna().sum():>10}   {kind}", file=out)
+    print("\nПродажи по рынкам", file=out)
+    print("Рынок\tСреднее\tМедиана\tСтанд. отклонение", file=out)
     stats = frame[NUMERIC].agg(["mean", "median", "std"]).T
     for name, mean, median, std in stats.itertuples():
-        print(f"{name}\t{mean:.2f}\t{median:.2f}\t{std:.2f}", file=out)
+        print(f"{LABELS[name]}\t{mean:.2f}\t{median:.2f}\t{std:.2f}", file=out)
     for name in CATEGORICAL:
         counts = frame[name].value_counts()
-        print(f"\n{name}  (уникальных значений — {len(counts)})", file=out)
+        if name == "Genre":
+            counts = counts.rename(index=GENRES)
+        print(f"\n{LABELS[name]}  (уникальных значений — {len(counts)})", file=out)
         print(counts.to_string(header=False), file=out)
+    print("\nИсходные имена и типы полей CSV", file=out)
+    for name, dtype in frame.dtypes.items():
+        print(f"{name}\t{LABELS[name]}\t{dtype}", file=out)
     return out.getvalue()
 
 

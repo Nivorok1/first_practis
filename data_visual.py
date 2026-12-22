@@ -15,6 +15,15 @@ PALETTES = (
     "PuRd", "RdPu", "BuPu", "GnBu", "PuBu", "YlGnBu", "PuBuGn", "BuGn",
     "YlGn", "binary", "gist_yarg", "spring", "summer", "autumn", "winter",
 )
+PALETTE_NAMES = (
+    "Виридис", "Плазма", "Пламя", "Магма", "Цивидис", "Серые", "Фиолетовые",
+    "Синие", "Зелёные", "Оранжевые", "Красные", "Жёлто-коричневые",
+    "Жёлто-красные", "Оранжево-красные", "Пурпурно-красные",
+    "Красно-пурпурные", "Сине-пурпурные", "Зелёно-синие", "Фиолетово-синие",
+    "Жёлто-синие", "Бирюзовые", "Сине-зелёные", "Жёлто-зелёные",
+    "Чёрно-белая", "Обратная серая", "Весна", "Лето", "Осень", "Зима",
+)
+PALETTE_LABELS = dict(zip(PALETTES, PALETTE_NAMES, strict=True))
 PAGE_SIZE = 12
 
 
@@ -41,8 +50,8 @@ class VisualApp(ScatterApp):
         self.page = 0
         tk.Label(header, text="Палитра", bg=NAVY, fg="white",
                  font=("Arial", 10)).pack(side="left", padx=(10, 6))
-        self.palette = ttk.Combobox(header, values=PALETTES, width=11, state="readonly")
-        self.palette.set("Reds")
+        self.palette = ttk.Combobox(header, values=PALETTE_NAMES, width=18, state="readonly")
+        self.palette.set(PALETTE_LABELS["Reds"])
         self.palette.pack(side="left", padx=(0, 12))
         self.palette.bind("<<ComboboxSelected>>", lambda event: self.render())
         self.pager = tk.Frame(self, bg=SURFACE)
@@ -81,7 +90,7 @@ class VisualApp(ScatterApp):
     def plot(self, ax):
         self.pager.grid_remove()
         mode = chart_type(self.x, self.y)
-        cmap = colormaps[self.palette.get()]
+        cmap = colormaps[PALETTES[self.palette.current()]]
         xs = dataset.df[self.x]
         if mode == "scatter":
             # Логарифмическая окраска различает и близкие к нулю продажи.
@@ -95,7 +104,7 @@ class VisualApp(ScatterApp):
                 bar.set_facecolor(cmap(0.28 + 0.66 * count / max(counts.max(), 1)))
             ax.bar_label(bars, fmt="%.0f", padding=4, color=INK)
             ax.margins(y=0.13)
-            ax.set(xlabel=self.x, ylabel="Число записей")
+            ax.set(xlabel=dataset.AXES[self.x], ylabel="Число записей")
             ax.yaxis.set_major_locator(MaxNLocator(integer=True))
             ax.grid(False, axis="x")
             return "Гистограмма распределения", len(values)
@@ -103,7 +112,8 @@ class VisualApp(ScatterApp):
         column = self.y if mode == "box" else self.x
         counts, total, page = self.categories(column)
         colors = list(cmap(np.linspace(0.92, 0.28, len(counts))))
-        labels = [short_label(key) for key in counts.index]
+        names = counts.rename(index=dataset.GENRES).index if column == "Genre" else counts.index
+        labels = [short_label(key) for key in names]
         if mode == "pie":
             sizes = list(counts)
             # Доли на всех страницах считаются от полного числа значений.
@@ -113,20 +123,20 @@ class VisualApp(ScatterApp):
                 colors.append("#dce3eb")
             wedges, _ = ax.pie(sizes, colors=colors, startangle=90, counterclock=False,
                                wedgeprops={"edgecolor": "white", "linewidth": 0.1 if len(sizes) > PAGE_SIZE else 0.9})
-            legend = [f"{key}    {n}  ({n / total:.1%})"
+            legend = [f"{key}    {n}  " + f"({n / total:.1%})".replace(".", ",")
                       for key, n in zip(labels, sizes)]
             ax.legend(wedges, legend, loc="center left", bbox_to_anchor=(1, 0.5),
                       fontsize=9, labelcolor=INK, frameon=False, handlelength=1)
-            return f"Круговая диаграмма  /  {column}{page}", total
+            return f"Круговая диаграмма  /  {dataset.LABELS[column]}{page}", total
         if mode == "bar":
             bars = ax.bar(range(len(counts)), counts, color=colors, width=0.72)
             ax.bar_label(bars, padding=4, color=INK)
-            ax.set_xticks(range(len(counts)), [short_label(k, 18) for k in counts.index],
+            ax.set_xticks(range(len(counts)), [short_label(k, 18) for k in names],
                           rotation=32, ha="right", fontsize=9)
             ax.grid(False, axis="x")
             ax.yaxis.set_major_locator(MaxNLocator(integer=True))
             ax.margins(y=0.14, x=0.025)
-            ax.set(xlabel=column, ylabel="Число записей")
+            ax.set(xlabel=dataset.AXES[column], ylabel="Число записей")
             return f"Число записей по категориям{page}", int(counts.sum())
 
         groups = [xs[dataset.df[column] == key].dropna() for key in counts.index]
@@ -139,7 +149,7 @@ class VisualApp(ScatterApp):
             flier.set(markerfacecolor=color, markeredgecolor=color)
         ax.invert_yaxis()
         ax.grid(False, axis="y")
-        ax.set(xlabel=self.x, ylabel=column)
+        ax.set(xlabel=dataset.AXES[self.x], ylabel=dataset.AXES[column])
         return f"Коробочная диаграмма{page}", sum(map(len, groups))
 
 

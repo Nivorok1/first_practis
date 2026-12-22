@@ -69,13 +69,13 @@ class ScatterApp(tk.Tk):
                  font=("Arial", 10, "bold")).grid(row=0, column=0, rowspan=2, padx=6)
         self.buttons = {"x": {}, "y": {}}
         for i, name in enumerate(self.columns):
-            yb = button(left, name, lambda col=name: self.select("y", col))
+            yb = button(left, dataset.LABELS[name], lambda col=name: self.select("y", col))
             yb.pack(fill="both", expand=True, pady=2)
-            xb = button(bottom, name, lambda col=name: self.select("x", col))
+            xb = button(bottom, dataset.LABELS[name], lambda col=name: self.select("x", col))
             xb.grid(row=i // 5, column=i % 5 + 1, sticky="ew", padx=2, pady=2)
             bottom.columnconfigure(i % 5 + 1, weight=1, uniform="axis")
             self.buttons["x"][name], self.buttons["y"][name] = xb, yb
-        self.save_button = button(self, "Сохранить PNG", self.save, ACCENT, "white")
+        self.save_button = button(self, "Сохранить", self.save, ACCENT, "white")
         self.save_button.grid(row=2, column=0, padx=(12, 8), sticky="nsew", pady=2)
         tk.Label(self, textvariable=self.status, anchor="w", bg=SURFACE,
                  fg="#455c73", font=("Arial", 10)).grid(
@@ -103,7 +103,7 @@ class ScatterApp(tk.Tk):
         xs, ys = dataset.df[self.x], dataset.df[self.y]
         ax.scatter(xs, ys, marker=MARKER, s=38, c=colors,
                    linewidths=0, alpha=0.76)
-        ax.set(xlabel=self.x, ylabel=self.y)
+        ax.set(xlabel=dataset.AXES[self.x], ylabel=dataset.AXES[self.y])
         return "Точечная диаграмма", int((xs.notna() & ys.notna()).sum())
 
     def plot(self, ax):
@@ -142,7 +142,7 @@ class ScatterApp(tk.Tk):
             "RGBA", agg.get_width_height(), agg.buffer_rgba().tobytes()).convert("RGB")
         fig.clear()
         self.show_plot()
-        self.status.set(f"X — {self.x}     Y — {self.y}      •      Записей в расчёте — {count:,}".replace(",", " "))
+        self.status.set(f"X — {dataset.LABELS[self.x]}     Y — {dataset.LABELS[self.y]}      •      Записей в расчёте — {count:,}".replace(",", " "))
 
     def show_plot(self):
         self.display(self.base)
