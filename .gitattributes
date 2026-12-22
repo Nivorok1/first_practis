@@ -1,0 +1,3 @@
+dataset.csv -text
+*.py text eol=lf
+report.txt -text
